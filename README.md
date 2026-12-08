@@ -26,9 +26,19 @@ to its raw file, alerts, and a public dashboard with a data-health panel.
   included. [Limitations](#limitations) and [lessons](#lessons-from-running-it) below say what did not
   work.
 
-Status is on the [Actions tab](https://github.com/cardohso/pt-energy-pipeline/actions): the
-scheduled run started on 2026-11-12. The cron is 15:30 UTC; GitHub often starts it hours late, and
-one run (2026-11-15) failed on a single unretried HTTP 599 response. Nothing here claims an uptime figure.
+Status is on the [Actions tab](https://github.com/cardohso/pt-energy-pipeline/actions). Scheduled
+runs started on 2026-11-12. Up to 2026-12-08 there were 25 scheduled runs: 17 green and 8 red. The
+last 5 scheduled runs were green, from the run that started 2026-12-03 to the one that started
+2026-12-08 (the 2026-12-07 schedule, started late). The 8 red runs:
+
+| Runs | Why | What changed |
+|---|---|---|
+| 2026-11-15 | One HTTP 599 response was not retried | Every 5xx is now retried |
+| 2026-11-20 to 2026-11-24 (4) | Quality gate refused: OMIE Portugal files missing | Known issue, removed when OMIE published late |
+| 2026-11-25, 2026-11-27 | Data published; Pages deploy found no artifact | Deploy waits until the artifact is listed |
+| 2026-12-02 | Quality gate refused: run started 22 h late, before OMIE published | None yet (see limitations) |
+
+No red run published data that failed the gate. Nothing here claims an uptime figure.
 
 ## Dashboard
 
@@ -202,8 +212,10 @@ ruff check . && ruff format --check . && mypy && pytest
 
 - **Thresholds come from about a month of autumn data.** Summer solar, spring negative prices and
   holidays are not in it, so expect some warnings to need tuning.
-- **Scheduling is not exact.** GitHub starts scheduled runs late (observed: more than 8 hours late once) and
-  disables them after 60 days without repository activity. Nothing depends on the minute.
+- **Scheduling is not exact.** The cron is 15:30 UTC, but GitHub started runs between about 2 and 22
+  hours late (17:25 UTC the same day to 13:12 UTC the next day), and disables schedules after 60 days
+  without repository activity. A run that starts before OMIE publishes tomorrow's prices is refused
+  by the freshness check (it happened once, on 2026-12-02).
 - **One publisher outage can pause publishing.** A stale ENTSO-E feed blocks the whole build. That is
   deliberate: loud and simple.
 - **The sources are not independent.** ENTSO-E and E-REDES both republish REN's load, so the demand
@@ -236,6 +248,16 @@ ruff check . && ruff format --check . && mypy && pytest
   one-day refresh, and the alert no longer says a previous build is live when none exists.
 - **Floating-point sums are not deterministic across rebuilds** unless the order is fixed; found by a
   real-data rerun and now covered by a test.
+- **A missing file is not always a permanent gap.** OMIE's Portugal price files for 2026-11-21 and
+  2026-11-23 were missing for days while the Spanish ones existed. The gate refused four builds
+  in a row, and I recorded the gap as a known issue. By 2026-11-27 OMIE had published both files, and I
+  removed the entry. A known issue needs a recheck date, not just a reason.
+- **A re-run is not always a retry.** The Pages deploy twice found no artifact just after uploading
+  one. Re-running the failed job uploaded a second artifact, and the deploy then refused because
+  there were two. The fix was to wait until the artifact is listed, not to re-run.
+- **Late scheduling interacts with time-of-day rules.** The freshness rule expects tomorrow's prices
+  from 13:00 UTC. A run that GitHub started 22 hours late, at 13:12 UTC, reached OMIE before its
+  files were out and was refused.
 
 ## Sources and credits
 
