@@ -30,7 +30,7 @@ than forcing them into a DataFrame framework.
 | `contract_ranges` | blocking | load 0-12,000 MW; generation 0-12,000 MW per type; E-REDES 0-3 M kWh per 15 min; price -1,000 to 6,000 EUR/MWh | corrupt values, unit errors | max load 8,134 MW, max type 4,714 MW, E-REDES 1.05-1.98 M kWh, price -1.46 to 380 |
 | `contract_allowed_values` | blocking | contract list (production types B01-B20) | unknown category | pass |
 | `contract_primary_key` | blocking | unique per raw window | double loads | pass |
-| `freshness` | blocking (E-REDES: warning) | newest data younger than the contract's `max_age_hours` (6 h load and generation, 36 h prices, 168 h E-REDES); from 13:00 UTC prices for tomorrow must exist | a stopped feed | 1 h; E-REDES 133 h |
+| `freshness` | blocking (E-REDES: warning) | newest data younger than the contract's `max_age_hours` (6 h load and generation, 36 h prices, 168 h E-REDES); from 15:00 UTC prices for tomorrow must exist | a stopped feed | 1 h; E-REDES 133 h |
 | `completeness` | blocking (E-REDES: warning) | no missing interval in the last 14 days | gaps | 0 missing; E-REDES 3 days |
 | `series_count` | warning | at least 80% of the median number of generation series per day | a production type vanishing at the end of the data (a gap in the middle is caught by `completeness`) | 15 per day |
 | `price_cross_check` | blocking | OMIE and ENTSO-E within 0.01 EUR/MWh on every shared interval | two publishers of one price must agree | 2,884 of 2,884 equal |
