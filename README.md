@@ -36,7 +36,7 @@ last 5 scheduled runs were green, from the run that started 2026-12-03 to the on
 | 2026-11-15 | One HTTP 599 response was not retried | Every 5xx is now retried |
 | 2026-11-20 to 2026-11-24 (4) | Quality gate refused: OMIE Portugal files missing | Known issue, removed when OMIE published late |
 | 2026-11-25, 2026-11-27 | Data published; Pages deploy found no artifact | Deploy waits until the artifact is listed |
-| 2026-12-02 | Quality gate refused: run started 22 h late, before OMIE published | None yet (see limitations) |
+| 2026-12-02 | Quality gate refused: run started 22 h late, before OMIE published | Tomorrow's prices are now required from 15:00 UTC, not 13:00 |
 
 No red run published data that failed the gate. Nothing here claims an uptime figure.
 
@@ -214,8 +214,9 @@ ruff check . && ruff format --check . && mypy && pytest
   holidays are not in it, so expect some warnings to need tuning.
 - **Scheduling is not exact.** The cron is 15:30 UTC, but GitHub started runs between about 2 and 22
   hours late (17:25 UTC the same day to 13:12 UTC the next day), and disables schedules after 60 days
-  without repository activity. A run that starts before OMIE publishes tomorrow's prices is refused
-  by the freshness check (it happened once, on 2026-12-02).
+  without repository activity. Tomorrow's prices are required from 15:00 UTC; a run that GitHub starts
+  after that but before OMIE publishes would still be refused (with the old 13:00 rule it happened
+  once, on 2026-12-02).
 - **One publisher outage can pause publishing.** A stale ENTSO-E feed blocks the whole build. That is
   deliberate: loud and simple.
 - **The sources are not independent.** ENTSO-E and E-REDES both republish REN's load, so the demand
@@ -257,7 +258,7 @@ ruff check . && ruff format --check . && mypy && pytest
   there were two. The fix was to wait until the artifact is listed, not to re-run.
 - **Late scheduling interacts with time-of-day rules.** The freshness rule expects tomorrow's prices
   from 13:00 UTC. A run that GitHub started 22 hours late, at 13:12 UTC, reached OMIE before its
-  files were out and was refused.
+  files were out and was refused. The rule now waits until 15:00 UTC.
 
 ## Sources and credits
 

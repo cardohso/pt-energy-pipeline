@@ -10,7 +10,8 @@ freshness:
     entsoe_day_ahead_price: blocking
     omie_day_ahead_price: blocking
     eredes_national_consumption: warning
-  price_publication_hour_utc: 13     # from this hour on, prices for tomorrow must exist
+  price_publication_hour_utc: 15     # from this hour on, prices for tomorrow must exist. OMIE
+                                     # usually publishes about 11:45 UTC; 13 refused a late run once
 
 completeness:
   severity:
